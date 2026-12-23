@@ -14,10 +14,10 @@ settings_t g_set;
 const char *const set_crt_names[CRT_COUNT] = {"Off", "Scanlines", "Scanlines + grille"};
 const char *const set_skip_names[SKIP_COUNT] = {"None (60 fps)", "Low (50 fps)", "Medium (40 fps)",
                                                 "High (30 fps)", "Extreme (20 fps)"};
-const char *const set_cpu_names[CPU_COUNT] = {"252 MHz", "378 MHz", "504 MHz"};
+const char *const set_cpu_names[CPU_COUNT] = {"378 MHz", "504 MHz"};
 const char *const set_psram_names[PSRAM_STEPS] = {"66 MHz", "84 MHz", "100 MHz", "126 MHz", "168 MHz"};
 const char *const set_flash_names[FLASH_STEPS] = {"66 MHz", "84 MHz", "100 MHz", "126 MHz"};
-const uint16_t set_cpu_mhz[CPU_COUNT] = {252, 378, 504};
+const uint16_t set_cpu_mhz[CPU_COUNT] = {378, 504};
 const uint16_t set_psram_mhz[PSRAM_STEPS] = {66, 84, 100, 126, 168};   /* 126: 504 / 4 */
 const uint16_t set_flash_mhz[FLASH_STEPS] = {66, 84, 100, 126};
 const char *const set_aout_names[AOUT_COUNT] = {"Board", "HDMI", "I2S", "PWM", "PCM5122", "Off"};

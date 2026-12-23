@@ -15,6 +15,8 @@ Z80BenchmarkStats z80_bench_stats;
 /* Core name - set by the z80inst*.c file that includes this */
 #ifdef USE_Z80_GPX
 static const char *z80_core_name = "GPX";
+#elif defined(GEN_Z80_CORE)
+static const char *z80_core_name = "CORE";
 #else
 static const char *z80_core_name = "OLD";
 #endif

@@ -34,20 +34,19 @@ add_executable(frank_genesis_slave
     ${GEN}/sound/gwenesis_sn76489.c
     ${GEN}/sound/ym2612.c
     ${GEN}/sound/ym2612_opt.S
-    ${GEN}/cpus/Z80/Z80.c
-    ${GEN}/cpus/Z80/z80_arm.S
+    ${GEN}/cpus/z80_core/z80.c
+    ${GEN}/cpus/z80_core/z80_run_m33.S
     ${GEN}/sound/z80inst.c
-    ${GEN}/sound/z80_mem_opt.S
     ${GEN}/sound/z80_benchmark.c
     ${GEN}/savestate/gwenesis_savestate.c
 )
 target_include_directories(frank_genesis_slave PRIVATE
     src ${ROOT}/src ${ROOT}/src/next ${GEN} ${GEN}/sound ${GEN}/bus ${GEN}/savestate ${GEN}/io ${GEN}/vdp
-    ${GEN}/cpus/M68K ${GEN}/cpus/Z80)
+    ${GEN}/cpus/M68K ${GEN}/cpus/Z80 ${GEN}/cpus/z80_core)
 target_compile_definitions(frank_genesis_slave PRIVATE
     FW_NAME="frank-genesis-slave" FW_VERSION="${FW_VERSION}"
     BUS_DISABLE_LOGGING=1 VDP_GFX_DISABLE_LOGGING=1 ENABLE_LOGGING=0 LSB_FIRST=1 PICO_ON_DEVICE=1
-    GEN_SOUND_BUFFER=1152)
+    GEN_SOUND_BUFFER=1152 GEN_Z80_CORE=1 Z80_CONFIG_H="z80_config.h")
 target_compile_options(frank_genesis_slave PRIVATE -O2 -Wno-unused-parameter -Wno-unused-function)
 target_link_libraries(frank_genesis_slave frank_link)
 frank_firmware(frank_genesis_slave NAME frank-genesis-slave)

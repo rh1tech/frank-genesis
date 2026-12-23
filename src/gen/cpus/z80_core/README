@@ -1,0 +1,4 @@
+z80-core (https://github.com/rh1tech/z80-core, GPL-3.0-or-later), unchanged (the version
+after commit f112411). Its options: Z80_LIVE (used here: the callbacks know the time) and
+Z80_ALIGN4 (not used); see z80_layout.h. Configured by z80_config.h, used by
+../../sound/z80inst.c.

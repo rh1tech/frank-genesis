@@ -2,8 +2,8 @@
  * frank-genesis — the clocks chosen in Settings (CPU, PSRAM, flash): put to work
  * at the start, with a way back when they do not work.
  *
- * The image starts every board at 252 / 66 / 66 MHz, 378 with the PIO HDMI
- * back-end (CMakeLists.txt): the safe clocks. The settings' default is
+ * The image starts every board at 378 / 66 / 66 MHz (CMakeLists.txt): the safe
+ * clocks. The settings' default is
  * 504 / 66 / 66, so a board runs at 504 unless it cannot.
  * speed_apply(), once the settings are read and before the video, the sound
  * and core 1, moves to the chosen clocks (frank-dev's player and memspeed)

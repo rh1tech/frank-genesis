@@ -28,7 +28,7 @@ from this repository only.
 
 | | |
 |---|---|
-| CPU | RP2350 at 504 MHz (1.65 V; 378 with PIO HDMI, from 252 at a cold start), both cores |
+| CPU | RP2350 at 504 MHz (1.65 V; 378 at a cold start), both cores |
 | Memory | 520 KB SRAM (the menus' frame and the game's frames, the 68000's RAM and VRAM in one 300 KB arena), 8 MB PSRAM (the ROM, run through a page cache), 16 MB flash at 126 MHz |
 | Video | the VDP's 320×224/240 (or 256 wide) shown 2×2 at 640×480@60, the palette changed mid-frame where it happens; the menus in 640×480; the CRT look (scanlines, an aperture grille) |
 | Sound | the YM2612's six FM channels and the SN76489 at 53.3 kHz, resampled to 44.1 kHz for HDMI or the board's DAC (I2S, a codec, PWM) |
@@ -79,7 +79,8 @@ git clone --recursive https://github.com/rh1tech/frank-genesis
 The release images take the native USB port as the USB host and put the
 console on the UART. `FRANK_SDK=<dir>` builds against another frank-sdk
 checkout; `-DGEN_DEFS="NAME=1"` adds definitions for bench variants,
-`-DZ80_CORE=GPX` / `-DM68K_CORE=GPX` Genesis-Plus-GX's CPU cores in C.
+`-DGEN_Z80=OLD` the Z80 in assembly made from Marat Fayzullin's,
+`-DGEN_Z80=GPX` / `-DM68K_CORE=GPX` Genesis-Plus-GX's CPU cores in C.
 
 ## How it works
 
@@ -113,7 +114,8 @@ The Genesis / Mega Drive
 The emulation core
 - **bzhxx**: [Gwenesis](https://github.com/bzhxx/gwenesis)
 - **Karl Stenerud**: Musashi, the 68000
-- **Marat Fayzullin**: the [Z80 emulator](https://fms.komkon.org/EMUL8/)
+- [z80-core](https://github.com/rh1tech/z80-core): the Z80, in assembly
+- **Marat Fayzullin**: the [Z80 emulator](https://fms.komkon.org/EMUL8/), now a build option
 - **Charles MacDonald, Eke-Eke**: [Genesis-Plus-GX](https://github.com/ekeeke/Genesis-Plus-GX), its optional CPU cores and the documentation
 - **xrip, DnCraptor**: [pico-megadrive](https://github.com/xrip/pico-megadrive)
 - References: [ClownMDEmu](https://github.com/Clownacy/clownmdemu) (Clownacy),
@@ -138,9 +140,10 @@ RP2350 port
 
 ## Licenses
 
-- Our code and Gwenesis (`src/gen/`, its files' headers) are
+- Our code, z80-core (`src/gen/cpus/z80_core/`) and Gwenesis (`src/gen/`, its
+  files' headers) are
   **GPL-3.0-or-later** (`LICENSE`).
-- The CPU cores keep their own notices, all free for non-commercial use
+- The other CPU cores keep their own notices, all free for non-commercial use
   only: Musashi, the 68000 (`src/gen/cpus/M68K/`, Karl Stenerud,
   `readme.txt`), the Z80 (`src/gen/cpus/Z80/`, Marat Fayzullin), and the
   optional cores from Genesis-Plus-GX (`src/gen/cpus/*_GPX/`; its Z80 is

@@ -23,9 +23,9 @@ enum { SKIP_NONE, SKIP_LOW, SKIP_MEDIUM, SKIP_HIGH, SKIP_EXTREME, SKIP_COUNT };
 enum { TURBO_OFF, TURBO_10, TURBO_15, TURBO_30, TURBO_COUNT };
 /* the clocks offered: CPU, and the PSRAM's and the flash's at most (the
  * board's own top speed being the last offered) */
-enum { CPU_252, CPU_378, CPU_504, CPU_COUNT };
+enum { CPU_378, CPU_504, CPU_COUNT };
 #ifndef GEN_CPU_SAFE
-#define GEN_CPU_SAFE CPU_252   /* the image's own clock, the one a failed start falls back to
+#define GEN_CPU_SAFE CPU_378   /* the image's own clock, the one a failed start falls back to
                                   (CMakeLists.txt: 378 with PIO HDMI) */
 #endif
 #ifndef GEN_CPU_FIXED

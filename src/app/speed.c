@@ -27,8 +27,7 @@
 
 #define TEST_BYTES (256u * 1024u)
 
-/* the image's own clocks, the safe ones: FRANK_CPU_MHZ (252, 378 with PIO
- * HDMI) / 66 / 66. The settings' default is 504 / 66 / 66, tried at the
+/* the image's own clocks, the safe ones: FRANK_CPU_MHZ (378) / 66 / 66. The settings' default is 504 / 66 / 66, tried at the
  * start: a board that cannot run it drops to these. */
 static bool defaults(void) { return g_set.cpu == GEN_CPU_SAFE && g_set.psram == 0 && g_set.flash == 0; }
 
@@ -54,7 +53,7 @@ static bool psram_test(void) {
 }
 
 static void set_clocks(unsigned cpu, unsigned psram, unsigned flash) {
-    const unsigned vreg = cpu >= 504 ? VREG_VOLTAGE_1_65 : cpu >= 378 ? VREG_VOLTAGE_1_50 : VREG_VOLTAGE_1_10;
+    const unsigned vreg = cpu >= 504 ? VREG_VOLTAGE_1_65 : VREG_VOLTAGE_1_50;
     int rx = -1;   /* the rule; the board's tuned delay at its own clock and flash speed */
 #if defined(FRANK_BOARD_FLASH_RXDELAY) && defined(FRANK_BOARD_FLASH_MHZ)
     if (cpu == FRANK_BOARD_CPU_MHZ && flash >= FRANK_BOARD_FLASH_MHZ) rx = FRANK_BOARD_FLASH_RXDELAY;

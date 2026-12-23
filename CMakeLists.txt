@@ -27,9 +27,8 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 pico_sdk_init()
 
-# every board starts at 252 / 66 / 66 MHz, the safe clocks; the settings move it on (504
-# by default) and a start that fails drops back here (src/app/speed.c); 378 with the PIO
-# HDMI back-end (its 640x480 line takes 27 us of 31.8 at 252). A two-chip board runs at
+# every board starts at 378 / 66 / 66 MHz, the safe clocks; the settings move it on (504
+# by default) and a start that fails drops back here (src/app/speed.c). A two-chip board runs at
 # 504 from the start: the slave's link is timed against the master's clock.
 if(FRANK_HDMI_BACKEND)
     set(GEN_VIDEO_BACKEND ${FRANK_HDMI_BACKEND})
@@ -39,10 +38,8 @@ endif()
 if(FRANK_VIDEO_OUT STREQUAL "composite" OR FRANK_BOARD_ROLE STREQUAL "master")
     # composite is 504 MHz only (frank-sdk docs/gotchas/composite-504-only.md); so is the link
     add_compile_definitions(FRANK_CPU_MHZ=504 FRANK_VREG=VREG_VOLTAGE_1_65 GEN_CPU_SAFE=CPU_504 GEN_CPU_FIXED=1)
-elseif(GEN_VIDEO_BACKEND STREQUAL "pio")
-    add_compile_definitions(FRANK_CPU_MHZ=378 FRANK_VREG=VREG_VOLTAGE_1_50 GEN_CPU_SAFE=CPU_378)
 else()
-    add_compile_definitions(FRANK_CPU_MHZ=252 FRANK_VREG=VREG_VOLTAGE_1_10 GEN_CPU_SAFE=CPU_252)
+    add_compile_definitions(FRANK_CPU_MHZ=378 FRANK_VREG=VREG_VOLTAGE_1_50 GEN_CPU_SAFE=CPU_378)
 endif()
 add_compile_definitions(FRANK_PSRAM_MHZ=66 FRANK_FLASH_MHZ=66)
 # core 1 runs the line interrupt and draws the VDP's lines: 3 KB of stack (~C core1 shows its use: 816 bytes)
@@ -59,9 +56,9 @@ string(STRIP "${FW_VERSION}" FW_VERSION)
 
 # ---- the Gwenesis core (murmgenesis's, its ARM assembly too) ----
 set(GEN ${CMAKE_CURRENT_LIST_DIR}/src/gen)
-# Z80: OLD = Marat Fayzullin's with the ARM assembly (murmgenesis's default), GPX =
-# Genesis-Plus-GX's in C (slower, for debugging); the same for the 68000
-set(Z80_CORE "OLD" CACHE STRING "Z80 core: OLD or GPX")
+# Z80: CORE = z80-core, in assembly; OLD = Marat Fayzullin's with murmgenesis's ARM assembly;
+# GPX = Genesis-Plus-GX's in C (slower, for debugging). The 68000: OLD or GPX
+set(GEN_Z80 "CORE" CACHE STRING "Z80 core: CORE, OLD or GPX")
 set(M68K_CORE "OLD" CACHE STRING "M68K core: OLD or GPX")
 set(Z80_SLICE_LINES "16" CACHE STRING "Run the Z80 every N scanlines")
 set(GEN_SOURCES
@@ -77,10 +74,15 @@ set(GEN_SOURCES
     ${GEN}/vdp/gwenesis_vdp_line_opt.S
     ${GEN}/savestate/gwenesis_savestate.c
 )
-if(Z80_CORE STREQUAL "GPX")
+if(GEN_Z80 STREQUAL "GPX")
     list(APPEND GEN_SOURCES ${GEN}/cpus/Z80_GPX/z80_gpx.c ${GEN}/sound/z80inst_gpx.c ${GEN}/sound/z80_benchmark.c)
     set(Z80_INCLUDE_DIR ${GEN}/cpus/Z80_GPX)
     add_compile_definitions(USE_Z80_GPX=1)
+elseif(GEN_Z80 STREQUAL "CORE")
+    list(APPEND GEN_SOURCES ${GEN}/cpus/z80_core/z80.c ${GEN}/cpus/z80_core/z80_run_m33.S ${GEN}/sound/z80inst.c
+                            ${GEN}/sound/z80_benchmark.c)
+    set(Z80_INCLUDE_DIR ${GEN}/cpus/Z80 ${GEN}/cpus/z80_core)
+    add_compile_definitions(GEN_Z80_CORE=1 Z80_CONFIG_H="z80_config.h")
 else()
     list(APPEND GEN_SOURCES ${GEN}/cpus/Z80/Z80.c ${GEN}/cpus/Z80/z80_arm.S ${GEN}/sound/z80inst.c
                             ${GEN}/sound/z80_mem_opt.S ${GEN}/sound/z80_benchmark.c)
@@ -98,7 +100,7 @@ set_source_files_properties(${GEN}/cpus/M68K/m68kcpu.c ${GEN}/cpus/M68K_GPX/m68k
 
 # a two-chip board's master: the sound chips are on the slave (src/gen_link.c, slave/)
 if(FRANK_BOARD_ROLE STREQUAL "master")
-    list(FILTER GEN_SOURCES EXCLUDE REGEX "/(ym2612|ym2612_opt|Z80|z80_arm|z80inst|z80_mem_opt|z80_benchmark|z80_gpx|z80inst_gpx)\\.(c|S)$")
+    list(FILTER GEN_SOURCES EXCLUDE REGEX "/(ym2612|ym2612_opt|Z80|z80|z80_run_m33|z80_arm|z80inst|z80_mem_opt|z80_benchmark|z80_gpx|z80inst_gpx)\\.(c|S)$")
     set(GEN_LINK_SOURCES src/gen_link.c src/next/link_master.c src/next/sound_backend_link.c)
     set(GEN_LINK_DEFS GEN_SOUND_LINK=1)
     set(GEN_LINK_LIBS frank_link)

@@ -2316,7 +2316,9 @@ void __not_in_flash_func(ym2612_run)(int target) {
  * output sits at a constant is either not being written at all, or is
  * being written but never keyed on. */
 uint32_t ym_writes_total, ym_writes_dac, ym_writes_keyon, ym_keyon_nonzero;
+#ifdef SOUND_CAPTURE
 uint16_t ym_reg_hist[512];
+#endif
 
 void __not_in_flash_func(YM2612Write)(unsigned int a, unsigned int v,  int target)
 {
@@ -2344,7 +2346,9 @@ void __not_in_flash_func(YM2612Write)(unsigned int a, unsigned int v,  int targe
     {
       int addr = ym2612.OPN.ST.address; /* verified by Nemesis on real YM2612 */
       /* Observe only; the real handling is unchanged below. */
+#ifdef SOUND_CAPTURE
       if (addr < 512) ym_reg_hist[addr & 0x1FF]++;
+#endif
       if (addr == 0x28) {
           ym_writes_keyon++;
           if (v & 0xF0) ym_keyon_nonzero++;   /* any operator keyed on */
