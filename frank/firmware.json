@@ -16,61 +16,51 @@
     "en": {
       "excerpt": "Plays Mega Drive and Genesis games from the SD card.",
       "summary": "Plays Mega Drive and Genesis games from the SD card. Based on Gwenesis.",
-      "history": "Sega launched the Mega Drive in Japan in 1988 and as the Genesis in North America in 1989, opening the 16-bit era a year before the Super Famicom arrived. Its Motorola 68000 main CPU plus a Z80 sound co-processor, paired with the YM2612 FM synth, gave the console a sound and visual signature that defined the Sonic the Hedgehog years and the Sega-versus-Nintendo console wars of the early 1990s. frank-genesis brings that signature back on a single Pico-class board.",
+      "history": "Sega released the Mega Drive in Japan in 1988 and in America, as the Genesis, a year later. Sonic the Hedgehog made it Nintendo's main rival. In the countries of the former USSR it was the console to have after the Dendy.",
       "highlights": [
-        "Gwenesis VDP, M68K and Z80 cores; YM2612 FM with ASM optimisation and SN76489 PSG.",
-        "Native 320×240 HDMI output via PIO.",
-        "I2S audio output.",
-        "NES and SNES gamepads direct, USB HID host (opt-in build flag).",
-        "Save states, configurable frameskip, CRT scanlines."
+        "Both of the console's sound chips.",
+        "NES, SNES and USB gamepads.",
+        "Save states, frame skipping and TV scanlines."
       ]
     },
     "ru": {
       "excerpt": "Запускает игры Mega Drive и Genesis с SD-карты.",
       "summary": "Запускает игры Mega Drive и Genesis с SD-карты. В основе Gwenesis.",
-      "history": "Mega Drive была выпущена Sega в Японии в 1988 году; в Северной Америке консоль появилась годом позже под названием Genesis. Платформа открыла 16-битную эру за год до выхода Super Famicom. Сочетание основного процессора Motorola 68000, звукового сопроцессора Z80 и FM-синтезатора YM2612 определило характерное звучание и графический стиль консоли — именно с ней связаны эпоха Sonic the Hedgehog и противостояние Sega и Nintendo в начале 1990-х годов. Прошивка frank-genesis воспроизводит работу этой архитектуры на плате класса Pico.",
+      "history": "В Японии Mega Drive вышла в 1988 году, а через год — в Америке, под именем Genesis. С Sonic the Hedgehog она стала главным соперником Nintendo. У нас на «Сегу» пересаживались после Dendy.",
       "highlights": [
-        "Ядра VDP, M68K и Z80 на основе Gwenesis; FM-синтезатор YM2612 (с ARM-ассемблерной оптимизацией) и звуковой генератор SN76489.",
-        "Нативный вывод изображения HDMI 320×240 через PIO.",
-        "Вывод звука по I2S.",
-        "Поддержка NES- и SNES-геймпадов напрямую; USB HID-хост (включается опционально при сборке).",
-        "Сохранение состояния, настраиваемый frameskip и режим CRT-скан-линий."
+        "Оба звуковых чипа приставки.",
+        "Геймпады NES, SNES и USB.",
+        "Сохранения, пропуск кадров и строки ЭЛТ-экрана."
       ]
     },
     "uk": {
       "excerpt": "Запускає ігри Mega Drive і Genesis із SD-картки.",
       "summary": "Запускає ігри Mega Drive і Genesis із SD-картки. В основі Gwenesis.",
-      "history": "Mega Drive була випущена Sega в Японії 1988 року; в Північній Америці консоль з’явилася роком пізніше під назвою Genesis. Платформа відкрила 16-бітну еру за рік до виходу Super Famicom. Поєднання основного процесора Motorola 68000, звукового співпроцесора Z80 та FM-синтезатора YM2612 визначило характерне звучання та графічний стиль консолі — саме з нею пов’язані епоха Sonic the Hedgehog та протистояння Sega і Nintendo на початку 1990-х років. Прошивка frank-genesis відтворює роботу цієї архітектури на платі класу Pico.",
+      "history": "У Японії Mega Drive вийшла 1988 року, а за рік — в Америці, під назвою Genesis. Із Sonic the Hedgehog вона стала головним суперником Nintendo. У нас на «Сегу» пересідали після Dendy.",
       "highlights": [
-        "Ядра VDP, M68K та Z80 на основі Gwenesis; FM-синтезатор YM2612 (з ARM-асемблерною оптимізацією) та звуковий генератор SN76489.",
-        "Нативне виведення зображення HDMI 320×240 через PIO.",
-        "Виведення звуку по I2S.",
-        "Підтримка NES- та SNES-геймпадів напряму; USB HID-хост (вмикається опціонально при складанні).",
-        "Збереження стану, налаштовуваний frameskip та режим CRT-скан-ліній."
+        "Обидва звукові чипи приставки.",
+        "Геймпади NES, SNES і USB.",
+        "Збереження, пропуск кадрів і рядки ЕПТ-екрана."
       ]
     },
     "be": {
       "excerpt": "Запускае гульні Mega Drive і Genesis з SD-карткі.",
       "summary": "Запускае гульні Mega Drive і Genesis з SD-карткі. У аснове Gwenesis.",
-      "history": "Mega Drive была выпушчана Sega ў Японіі ў 1988 годзе; у Паўночнай Амерыцы кансоль з’явілася годам пазней пад назвай Genesis. Платформа адкрыла 16-бітную эру за год да выхаду Super Famicom. Спалучэнне асноўнага працэсара Motorola 68000, гукавога супрацэсара Z80 і FM-сінтэзатара YM2612 вызначыла характэрнае гучанне і графічны стыль кансолі — менавіта з ёй звязаны эпоха Sonic the Hedgehog і супрацьстаянне Sega і Nintendo ў пачатку 1990-х гадоў. Прашыўка frank-genesis узнаўляе працу гэтай архітэктуры на плаце класа Pico.",
+      "history": "У Японіі Mega Drive выйшла ў 1988 годзе, а праз год — у Амерыцы, пад назвай Genesis. З Sonic the Hedgehog яна стала галоўным сапернікам Nintendo. У нас на «Сегу» перасаджваліся пасля Dendy.",
       "highlights": [
-        "Ядра VDP, M68K і Z80 на аснове Gwenesis; FM-сінтэзатар YM2612 (з ARM-асэмблернай аптымізацыяй) і гукавы генератар SN76489.",
-        "Натыўны вывад выявы HDMI 320×240 праз PIO.",
-        "Вывад гуку па I2S.",
-        "Падтрымка NES- і SNES-геймпадаў напрамую; USB HID-хост (уключаецца апцыянальна пры зборцы).",
-        "Захаванне стану, наладжвальны frameskip і рэжым CRT-скан-ліній."
+        "Абодва гукавыя чыпы прыстаўкі.",
+        "Геймпады NES, SNES і USB.",
+        "Захаванні, пропуск кадраў і радкі ЭПТ-экрана."
       ]
     },
     "de": {
       "excerpt": "Spielt Mega-Drive- und Genesis-Spiele von der SD-Karte.",
       "summary": "Spielt Mega-Drive- und Genesis-Spiele von der SD-Karte. Basiert auf Gwenesis.",
-      "history": "Sega brachte das Mega Drive 1988 in Japan und 1989 in Nordamerika als Genesis auf den Markt und eröffnete damit die 16-Bit-Ära ein Jahr vor dem Super Famicom. Die Hauptrechner-CPU Motorola 68000, der Sound-Co-Prozessor Z80 und der YM2612-FM-Synthesizer prägten den Klang und Look der Konsole — die Sonic-the-Hedgehog-Jahre und der Sega-gegen-Nintendo-Konsolenkrieg der frühen 1990er liefen genau auf dieser Hardware. frank-genesis bringt diese Signatur auf eine einzige Platine der Pico-Klasse zurück.",
+      "history": "Sega brachte den Mega Drive 1988 in Japan heraus und ein Jahr später als Genesis in Amerika. Mit Sonic the Hedgehog wurde er zum größten Rivalen von Nintendo.",
       "highlights": [
-        "Gwenesis-VDP, M68K- und Z80-Kerne; YM2612-FM mit ASM-Optimierung und SN76489-PSG.",
-        "Native HDMI-Ausgabe in 320×240 über PIO.",
-        "I2S-Audio-Ausgabe.",
-        "NES- und SNES-Gamepads direkt, USB-HID-Host (per Build-Flag aktivierbar).",
-        "Speicherstände, konfigurierbarer Frameskip, CRT-Scanlines."
+        "Beide Soundchips der Konsole.",
+        "NES-, SNES- und USB-Gamepads.",
+        "Spielstände, Frameskip und Röhren-Scanlines."
       ]
     }
   },
