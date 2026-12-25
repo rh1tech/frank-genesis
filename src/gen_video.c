@@ -53,7 +53,11 @@ typedef struct {
     uint16_t even[3][256];   /* a pixel -> two output pixels, by column % 3 */
     uint16_t odd[256];       /* the scanline */
 } crt_lut_t;
+#ifdef GEN_SCRATCH_TABLES    /* CMakeLists.txt: the bank is free with HSTX */
+static crt_lut_t crt_luts[2] __attribute__((section(".scratch_y.crt_luts")));
+#else
 static crt_lut_t crt_luts[2];
+#endif
 static const crt_lut_t *volatile crt_shown, *volatile crt_pending;
 
 /* ---- the output's callbacks (core 1, in the line interrupt) ---- */

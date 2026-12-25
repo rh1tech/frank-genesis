@@ -35,6 +35,11 @@ if(FRANK_HDMI_BACKEND)
 else()
     set(GEN_VIDEO_BACKEND ${FRANK_BOARD_VIDEO_BACKEND})
 endif()
+# HSTX leaves SCRATCH_Y empty and 2.5 KB of SCRATCH_X (PIO HDMI fills both): the CRT look's
+# tables and the menus' palettes go there, so that the SRAM holds the USB host as well
+if(GEN_VIDEO_BACKEND STREQUAL "hstx")
+    add_compile_definitions(GEN_SCRATCH_TABLES=1)
+endif()
 if(FRANK_VIDEO_OUT STREQUAL "composite" OR FRANK_BOARD_ROLE STREQUAL "master")
     # composite is 504 MHz only (frank-sdk docs/gotchas/composite-504-only.md); so is the link
     add_compile_definitions(FRANK_CPU_MHZ=504 FRANK_VREG=VREG_VOLTAGE_1_65 GEN_CPU_SAFE=CPU_504 GEN_CPU_FIXED=1)

@@ -25,7 +25,7 @@ from this repository only.
 | Waveshare RP2350-PiZero | `Z0` | PIO | builds, not run yet |
 | Olimex PICO-PC with a Pico 2 | `PC` | HSTX | builds, not run yet |
 | Olimex RP2350pc | `OL` | HSTX | builds, not run yet |
-| FRANK Next rev A / rev B | `NA, NB` | HSTX | does not fit SRAM yet (5 KB over since the frank-sdk update); with the SL / SB sound slave |
+| FRANK Next rev A / rev B | `NA, NB` | HSTX | builds, not run yet; with the SL / SB sound slave |
 | FRANK Z0 | `FZ` | HSTX | does not fit SRAM yet |
 | FRANK Nano | `FN` | HSTX | does not fit SRAM yet |
 | Adafruit Fruit Jam | `AF` | HSTX | does not fit SRAM yet |
