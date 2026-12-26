@@ -133,6 +133,18 @@ unsigned char io_reg[16] = {GWENESIS_IO_VERSION, /* 0x1 Version */
                              0xff,    0,    0,   /* PORT 2 */
                              0xff,    0,    0};  /* PORT 3 */
 
+/* frank-genesis: the ports as at power-on. A game looks at the CTRL registers
+ * to tell a warm reset (SGDK's and SEGA's start-up code: tst.l $A10008) and
+ * then does not set its RAM up; with the last game's values here and the RAM
+ * cleared, Old Towers ran off into nowhere */
+void gwenesis_io_reset(void)
+{
+    static const unsigned char power_on[16] = {GWENESIS_IO_VERSION, 0x7f, 0x7f, 0x7f, 0, 0, 0,
+                                               0xff, 0, 0, 0xff, 0, 0, 0xff, 0, 0};
+    memcpy(io_reg, power_on, sizeof io_reg);
+    memset(gwenesis_io_pad_state, 0x33, sizeof gwenesis_io_pad_state);
+}
+
 void gwenesis_io_pad_release_button(int pad, int button)
 {
     button_state[pad] |= (1 << button);

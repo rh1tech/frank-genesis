@@ -211,6 +211,7 @@ static void genesis_init(void) {
     memset(M68K_RAM, 0, MAX_RAM_SIZE);
     memset(ZRAM, 0, MAX_Z80_RAM_SIZE);
     rom_cache_init();   /* the last game's pages */
+    gwenesis_io_reset();   /* a cold start: not the last game's port settings */
     z80_set_memory(ZRAM);
     z80_start();
     z80_pulse_reset();
