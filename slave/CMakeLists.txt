@@ -42,11 +42,11 @@ add_executable(frank_genesis_slave
 )
 target_include_directories(frank_genesis_slave PRIVATE
     src ${ROOT}/src ${ROOT}/src/next ${GEN} ${GEN}/sound ${GEN}/bus ${GEN}/savestate ${GEN}/io ${GEN}/vdp
-    ${GEN}/cpus/M68K ${GEN}/cpus/Z80 ${GEN}/cpus/z80_core)
+    ${GEN}/cpus/M68K ${GEN}/cpus/z80_core)
 target_compile_definitions(frank_genesis_slave PRIVATE
     FW_NAME="frank-genesis-slave" FW_VERSION="${FW_VERSION}"
     BUS_DISABLE_LOGGING=1 VDP_GFX_DISABLE_LOGGING=1 ENABLE_LOGGING=0 LSB_FIRST=1 PICO_ON_DEVICE=1
-    GEN_SOUND_BUFFER=1152 GEN_Z80_CORE=1 Z80_CONFIG_H="z80_config.h")
+    GEN_SOUND_BUFFER=1152 Z80_CONFIG_H="z80_config.h")
 target_compile_options(frank_genesis_slave PRIVATE -O2 -Wno-unused-parameter -Wno-unused-function)
 target_link_libraries(frank_genesis_slave frank_link)
 frank_firmware(frank_genesis_slave NAME frank-genesis-slave)

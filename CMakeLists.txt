@@ -62,10 +62,6 @@ string(STRIP "${FW_VERSION}" FW_VERSION)
 
 # ---- the Gwenesis core (murmgenesis's, its ARM assembly too) ----
 set(GEN ${CMAKE_CURRENT_LIST_DIR}/src/gen)
-# Z80: CORE = z80-core, in assembly; OLD = Marat Fayzullin's with murmgenesis's ARM assembly;
-# GPX = Genesis-Plus-GX's in C (slower, for debugging). The 68000: OLD or GPX
-set(GEN_Z80 "CORE" CACHE STRING "Z80 core: CORE, OLD or GPX")
-set(M68K_CORE "OLD" CACHE STRING "M68K core: OLD or GPX")
 set(Z80_SLICE_LINES "16" CACHE STRING "Run the Z80 every N scanlines")
 set(GEN_SOURCES
     ${GEN}/bus/gwenesis_bus.c
@@ -80,33 +76,18 @@ set(GEN_SOURCES
     ${GEN}/vdp/gwenesis_vdp_line_opt.S
     ${GEN}/savestate/gwenesis_savestate.c
 )
-if(GEN_Z80 STREQUAL "GPX")
-    list(APPEND GEN_SOURCES ${GEN}/cpus/Z80_GPX/z80_gpx.c ${GEN}/sound/z80inst_gpx.c ${GEN}/sound/z80_benchmark.c)
-    set(Z80_INCLUDE_DIR ${GEN}/cpus/Z80_GPX)
-    add_compile_definitions(USE_Z80_GPX=1)
-elseif(GEN_Z80 STREQUAL "CORE")
-    list(APPEND GEN_SOURCES ${GEN}/cpus/z80_core/z80.c ${GEN}/cpus/z80_core/z80_run_m33.S ${GEN}/sound/z80inst.c
-                            ${GEN}/sound/z80_benchmark.c)
-    set(Z80_INCLUDE_DIR ${GEN}/cpus/Z80 ${GEN}/cpus/z80_core)
-    add_compile_definitions(GEN_Z80_CORE=1 Z80_CONFIG_H="z80_config.h")
-else()
-    list(APPEND GEN_SOURCES ${GEN}/cpus/Z80/Z80.c ${GEN}/cpus/Z80/z80_arm.S ${GEN}/sound/z80inst.c
-                            ${GEN}/sound/z80_mem_opt.S ${GEN}/sound/z80_benchmark.c)
-    set(Z80_INCLUDE_DIR ${GEN}/cpus/Z80)
-endif()
-if(M68K_CORE STREQUAL "GPX")
-    list(APPEND GEN_SOURCES ${GEN}/cpus/M68K_GPX/m68kcpu.c)
-    set(M68K_INCLUDE_DIR ${GEN}/cpus/M68K_GPX)
-else()
-    list(APPEND GEN_SOURCES ${GEN}/cpus/M68K/m68kcpu.c ${GEN}/cpus/M68K/m68k_memory_opt.S)
-    set(M68K_INCLUDE_DIR ${GEN}/cpus/M68K)
-endif()
-set_source_files_properties(${GEN}/cpus/M68K/m68kcpu.c ${GEN}/cpus/M68K_GPX/m68kcpu.c ${GEN}/cpus/Z80_GPX/z80_gpx.c
+# the Z80: z80-core, in assembly; the 68000: Musashi
+list(APPEND GEN_SOURCES ${GEN}/cpus/z80_core/z80.c ${GEN}/cpus/z80_core/z80_run_m33.S ${GEN}/sound/z80inst.c
+                        ${GEN}/sound/z80_benchmark.c ${GEN}/cpus/M68K/m68kcpu.c ${GEN}/cpus/M68K/m68k_memory_opt.S)
+set(Z80_INCLUDE_DIR ${GEN}/cpus/z80_core)
+set(M68K_INCLUDE_DIR ${GEN}/cpus/M68K)
+add_compile_definitions(Z80_CONFIG_H="z80_config.h")
+set_source_files_properties(${GEN}/cpus/M68K/m68kcpu.c
     PROPERTIES COMPILE_OPTIONS "-O3;-ffast-math;-funroll-loops;-finline-functions")
 
 # a two-chip board's master: the sound chips are on the slave (src/gen_link.c, slave/)
 if(FRANK_BOARD_ROLE STREQUAL "master")
-    list(FILTER GEN_SOURCES EXCLUDE REGEX "/(ym2612|ym2612_opt|Z80|z80|z80_run_m33|z80_arm|z80inst|z80_mem_opt|z80_benchmark|z80_gpx|z80inst_gpx)\\.(c|S)$")
+    list(FILTER GEN_SOURCES EXCLUDE REGEX "/(ym2612|ym2612_opt|z80|z80_run_m33|z80inst|z80_benchmark)\\.(c|S)$")
     set(GEN_LINK_SOURCES src/gen_link.c src/next/link_master.c src/next/sound_backend_link.c)
     set(GEN_LINK_DEFS GEN_SOUND_LINK=1)
     set(GEN_LINK_LIBS frank_link)

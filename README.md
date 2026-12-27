@@ -91,9 +91,7 @@ git clone --recursive https://github.com/rh1tech/frank-genesis
 
 The release images take the native USB port as the USB host and put the
 console on the UART. `FRANK_SDK=<dir>` builds against another frank-sdk
-checkout; `-DGEN_DEFS="NAME=1"` adds definitions for bench variants,
-`-DGEN_Z80=OLD` the Z80 in assembly made from Marat Fayzullin's,
-`-DGEN_Z80=GPX` / `-DM68K_CORE=GPX` Genesis-Plus-GX's CPU cores in C.
+checkout; `-DGEN_DEFS="NAME=1"` adds definitions for bench variants.
 
 ## How it works
 
@@ -128,8 +126,8 @@ The emulation core
 - **bzhxx**: [Gwenesis](https://github.com/bzhxx/gwenesis)
 - **Karl Stenerud**: Musashi, the 68000
 - [z80-core](https://github.com/rh1tech/z80-core): the Z80, in assembly
-- **Marat Fayzullin**: the [Z80 emulator](https://fms.komkon.org/EMUL8/), now a build option
-- **Charles MacDonald, Eke-Eke**: [Genesis-Plus-GX](https://github.com/ekeeke/Genesis-Plus-GX), its optional CPU cores and the documentation
+- **Marat Fayzullin**: the [Z80 emulator](https://fms.komkon.org/EMUL8/) of the versions before z80-core
+- **Charles MacDonald, Eke-Eke**: [Genesis-Plus-GX](https://github.com/ekeeke/Genesis-Plus-GX): the documentation
 - **xrip, DnCraptor**: [pico-megadrive](https://github.com/xrip/pico-megadrive)
 - References: [ClownMDEmu](https://github.com/Clownacy/clownmdemu) (Clownacy),
   [ARMZ80](https://github.com/FluBBaOfWard/ARMZ80) (Fredrik Ahlström),
@@ -156,12 +154,10 @@ RP2350 port
 - Our code, z80-core (`src/gen/cpus/z80_core/`) and Gwenesis (`src/gen/`, its
   files' headers) are
   **GPL-3.0-or-later** (`LICENSE`).
-- The other CPU cores keep their own notices, all free for non-commercial use
-  only: Musashi, the 68000 (`src/gen/cpus/M68K/`, Karl Stenerud,
-  `readme.txt`; he has since released Musashi under the MIT licence), the Z80 (`src/gen/cpus/Z80/`, Marat Fayzullin), and the
-  optional cores from Genesis-Plus-GX (`src/gen/cpus/*_GPX/`; its Z80 is
-  Juergen Buchmueller's). The firmware is distributed free of charge, for
-  non-commercial use.
+- Musashi, the 68000 (`src/gen/cpus/M68K/`, Karl Stenerud), keeps the notice
+  of its version, free for non-commercial use (`readme.txt`); its author has since released
+  [Musashi](https://github.com/kstenerud/Musashi) under the MIT licence. The
+  firmware is distributed free of charge, for non-commercial use.
 - `fonts/` is Inter under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
 - `frank-sdk` (the submodule) is MIT; its third-party code keeps its own
   licences, listed in its LICENSE.

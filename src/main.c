@@ -399,10 +399,6 @@ static void run_frame(bool late) {
     vdp_palette_frame_begin();   /* the base palette is the truth again */
     extern volatile int zclk;
     zclk = 0;
-#ifdef USE_Z80_GPX
-    extern void z80_reset_timing(void);
-    z80_reset_timing();
-#endif
     sn76489_clock = sn76489_index = 0;
 #ifdef GEN_YM_CORE1
     /* the PSG's buffer of two frames ago: core 1 has mixed it by now (else wait) */

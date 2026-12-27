@@ -12,14 +12,8 @@
 /* Global benchmark stats */
 Z80BenchmarkStats z80_bench_stats;
 
-/* Core name - set by the z80inst*.c file that includes this */
-#ifdef USE_Z80_GPX
-static const char *z80_core_name = "GPX";
-#elif defined(GEN_Z80_CORE)
+/* Core name */
 static const char *z80_core_name = "CORE";
-#else
-static const char *z80_core_name = "OLD";
-#endif
 
 void z80_benchmark_init(void) {
     z80_bench_stats.total_time_us = 0;

@@ -18,8 +18,9 @@ __license__ = "GPLv3"
 */
 #include <stdio.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <assert.h>
-#include "Z80.h"
+#include "z80_core.h"
 #include "z80inst.h"
 #include "z80_benchmark.h"
 #include "m68k.h"
@@ -27,19 +28,6 @@ __license__ = "GPLv3"
 #include "ym2612.h"
 #include "gwenesis_sn76489.h"
 #include "gwenesis_savestate.h"
-
-/* Set to 1 to use ARM assembly Z80 core, 0 for C core */
-#define USE_Z80_ARM_ASM 1
-
-#ifdef GEN_Z80_CORE            /* z80-core (cpus/z80_core), else fMSX's with the ARM assembly */
-#include "z80_core.h"
-#undef USE_Z80_ARM_ASM
-#define USE_Z80_ARM_ASM 0
-#endif
-
-#if USE_Z80_ARM_ASM
-#include "z80_arm.h"
-#endif
 
 /* Always optimize Z80 functions for speed - critical path */
 #pragma GCC optimize("Ofast")
@@ -65,49 +53,59 @@ static uint8_t __attribute__((aligned(4))) z80_page_cache[Z80_PAGES][BANK_PAGE_S
 static int32_t z80_page_tags[Z80_PAGES];   /* the page number held, -1 none */
 void z80_bank_cache_invalidate(void);
 
-/* Make cpu and current_timeslice globally accessible for assembly optimization */
-Z80 cpu;
 int current_timeslice = 0;
 
-#ifdef GEN_Z80_CORE
-/* The registers are in z80-core's structure; `cpu`, fMSX's, has them only for a
- * saved state (its layout is the save files') and for the slave's checks. */
 static z80_t z;
+
+/* The registers as the save files have them, and for the slave's checks. The
+ * layout is that of the files since the first version: do not change it. */
+typedef struct {
+    uint16_t af, bc, de, hl, ix, iy, pc, sp;
+    uint16_t af_alt, bc_alt, de_alt, hl_alt;
+    uint8_t  flags;             /* SAVED_... */
+    uint8_t  i, r;
+    int32_t  period;            /* 1 */
+    int32_t  unused1[3];
+    uint16_t irq;               /* SAVED_IRQ or SAVED_NO_IRQ */
+    uint8_t  unused2[2];
+    uint16_t trap;              /* 9 */
+    uint8_t  unused3;
+    void    *unused4;
+} z80_saved_t;
+enum { SAVED_IFF1 = 0x01, SAVED_IM1 = 0x02, SAVED_IM2 = 0x04, SAVED_IFF2 = 0x08, SAVED_EI = 0x20, SAVED_HALT = 0x80,
+       SAVED_IRQ = 0x00FF, SAVED_NO_IRQ = 0xFFFF };
+_Static_assert(offsetof(z80_saved_t, period) == 28 && offsetof(z80_saved_t, irq) == 44 && offsetof(z80_saved_t, trap) == 48,
+               "the save files' layout");
+static z80_saved_t cpu;
 uint8_t *z80_pages[8];          /* 8 KB each: the Z80's RAM twice, NULL: a call */
 
 static void z80_regs_store(void) {
-    cpu.AF.W = z.af.w;  cpu.BC.W = z.bc.w;  cpu.DE.W = z.de.w;  cpu.HL.W = z.hl.w;
-    cpu.AF1.W = z.af_alt.w;  cpu.BC1.W = z.bc_alt.w;  cpu.DE1.W = z.de_alt.w;  cpu.HL1.W = z.hl_alt.w;
-    cpu.IX.W = z.ix.w;  cpu.IY.W = z.iy.w;  cpu.SP.W = z.sp.w;
-    cpu.I = z.i;
-    cpu.R = z.r;
-    /* fMSX's PC stays at the HALT, z80-core's is past it */
-    cpu.PC.W = (word)(z.pc.w - (z.state & Z80_HALTED ? 1 : 0));
-    cpu.IFF = (byte)((z.state & Z80_IFF1 ? IFF_1 : 0) | (z.state & Z80_IFF2 ? IFF_2 : 0) |
-                     (z.state & Z80_HALTED ? IFF_HALT : 0) |
-                     (z.im == 1 ? IFF_IM1 : z.im == 2 ? IFF_IM2 : 0));
-    cpu.IRequest = z.irq == Z80_IRQ_NONE ? INT_NONE : INT_IRQ;
+    cpu.af = z.af.w;  cpu.bc = z.bc.w;  cpu.de = z.de.w;  cpu.hl = z.hl.w;
+    cpu.af_alt = z.af_alt.w;  cpu.bc_alt = z.bc_alt.w;  cpu.de_alt = z.de_alt.w;  cpu.hl_alt = z.hl_alt.w;
+    cpu.ix = z.ix.w;  cpu.iy = z.iy.w;  cpu.sp = z.sp.w;
+    cpu.i = z.i;
+    cpu.r = z.r;
+    /* the files' PC is at the HALT, z80-core's is past it */
+    cpu.pc = (uint16_t)(z.pc.w - (z.state & Z80_HALTED ? 1 : 0));
+    cpu.flags = (uint8_t)((z.state & Z80_IFF1 ? SAVED_IFF1 : 0) | (z.state & Z80_IFF2 ? SAVED_IFF2 : 0) |
+                     (z.state & Z80_HALTED ? SAVED_HALT : 0) |
+                     (z.im == 1 ? SAVED_IM1 : z.im == 2 ? SAVED_IM2 : 0));
+    cpu.irq = z.irq == Z80_IRQ_NONE ? SAVED_NO_IRQ : SAVED_IRQ;
 }
 
 static void z80_regs_load(void) {
-    z.af.w = cpu.AF.W;  z.bc.w = cpu.BC.W;  z.de.w = cpu.DE.W;  z.hl.w = cpu.HL.W;
-    z.af_alt.w = cpu.AF1.W;  z.bc_alt.w = cpu.BC1.W;  z.de_alt.w = cpu.DE1.W;  z.hl_alt.w = cpu.HL1.W;
-    z.ix.w = cpu.IX.W;  z.iy.w = cpu.IY.W;  z.sp.w = cpu.SP.W;
-    z.i = cpu.I;
-    z.r = cpu.R;
-    z.pc.w = (word)(cpu.PC.W + (cpu.IFF & IFF_HALT ? 1 : 0));
-    z.state = (uint8_t)((cpu.IFF & (IFF_1 | IFF_EI) ? Z80_IFF1 : 0) | (cpu.IFF & IFF_2 ? Z80_IFF2 : 0) |
-                        (cpu.IFF & IFF_HALT ? Z80_HALTED : 0));
-    z.im = cpu.IFF & IFF_IM2 ? 2 : cpu.IFF & IFF_IM1 ? 1 : 0;
-    z.irq = cpu.IRequest == INT_NONE ? Z80_IRQ_NONE : Z80_IRQ(0xFF);
+    z.af.w = cpu.af;  z.bc.w = cpu.bc;  z.de.w = cpu.de;  z.hl.w = cpu.hl;
+    z.af_alt.w = cpu.af_alt;  z.bc_alt.w = cpu.bc_alt;  z.de_alt.w = cpu.de_alt;  z.hl_alt.w = cpu.hl_alt;
+    z.ix.w = cpu.ix;  z.iy.w = cpu.iy;  z.sp.w = cpu.sp;
+    z.i = cpu.i;
+    z.r = cpu.r;
+    z.pc.w = (uint16_t)(cpu.pc + (cpu.flags & SAVED_HALT ? 1 : 0));
+    z.state = (uint8_t)((cpu.flags & (SAVED_IFF1 | SAVED_EI) ? Z80_IFF1 : 0) | (cpu.flags & SAVED_IFF2 ? Z80_IFF2 : 0) |
+                        (cpu.flags & SAVED_HALT ? Z80_HALTED : 0));
+    z.im = cpu.flags & SAVED_IM2 ? 2 : cpu.flags & SAVED_IM1 ? 1 : 0;
+    z.irq = cpu.irq == SAVED_NO_IRQ ? Z80_IRQ_NONE : Z80_IRQ(0xFF);
 }
 #define RESET_CPU() z80_core_reset(&z)
-#else
-#define z80_regs_store() do { } while (0)
-#define z80_regs_load() do { } while (0)
-#define RESET_CPU() ResetZ80(&cpu)
-void ResetZ80(register Z80 *R);
-#endif
 
 #define Z80_INST_DISABLE_LOGGING 1
 
@@ -136,10 +134,8 @@ volatile int Z80_BANK;
 
 void z80_start() {
     z80_benchmark_init();
-    cpu.IPeriod = 1;
-    cpu.ICount = 0;
-    cpu.Trace = 0;
-    cpu.Trap = 0x0009;
+    cpu.period = 1;
+    cpu.trap = 0x0009;
     RESET_CPU();
     reset=1;
     reset_once=0;
@@ -210,11 +206,7 @@ void z80_run(int target) {
 
     /* If Z80 is HALTed and no interrupt is pending, it effectively just burns
        cycles until an interrupt arrives. Fast-forward time without executing. */
-#ifdef GEN_Z80_CORE
     if ((z.state & Z80_HALTED) && z.irq == Z80_IRQ_NONE) {
-#else
-    if ((cpu.IFF & IFF_HALT) && (cpu.IRequest == INT_NONE)) {
-#endif
       zclk = target;
       return;
     }
@@ -227,13 +219,7 @@ void z80_run(int target) {
 #endif
 
    // z80_log("z80_run", "%1d%1d%1d||zclk=%d,tgt=%d",reset_once, bus_ack, reset, zclk, target);
-#ifdef GEN_Z80_CORE
     rem = z80_core_run(&z, cycles_to_run);
-#elif USE_Z80_ARM_ASM
-    rem = z80_arm_exec(cycles_to_run);
-#else
-    rem = ExecZ80(&cpu, cycles_to_run);
-#endif
 
 #if Z80_BENCHMARK
     z80_benchmark_end(bench_start, cycles_to_run - rem);
@@ -243,15 +229,9 @@ void z80_run(int target) {
   Z80_COUNT(z80_cycles_exec -= (uint32_t)rem);
   /* Live snapshot for diagnosis: where the driver is, and whether it can
    * take the 60 Hz interrupt an SMPS driver ticks on. */
-#ifdef GEN_Z80_CORE
   z80_live[0] = z.pc.w;
   z80_live[1] = z.state;
   z80_live[2] = z.irq;
-#else
-  z80_live[0] = cpu.PC.W;
-  z80_live[1] = cpu.IFF;
-  z80_live[2] = (uint32_t)cpu.IRequest;
-#endif
   z80_live[3] = (uint32_t)(bus_ack | (reset << 1) | (reset_once << 2));
 
   zclk = target - rem * Z80_FREQ_DIVISOR;
@@ -269,13 +249,13 @@ uint32_t z80_state_signature(void) {
     uint32_t h = 2166136261u;
     z80_regs_store();
 #define SIGMIX(v) do { h ^= (uint32_t)(v); h *= 16777619u; } while (0)
-    SIGMIX(cpu.PC.W);  SIGMIX(cpu.SP.W);
-    SIGMIX(cpu.AF.W);  SIGMIX(cpu.BC.W);
-    SIGMIX(cpu.DE.W);  SIGMIX(cpu.HL.W);
-    SIGMIX(cpu.IX.W);  SIGMIX(cpu.IY.W);
-    SIGMIX(cpu.AF1.W); SIGMIX(cpu.BC1.W);
-    SIGMIX(cpu.DE1.W); SIGMIX(cpu.HL1.W);
-    SIGMIX(cpu.IFF);   SIGMIX(cpu.I);
+    SIGMIX(cpu.pc);  SIGMIX(cpu.sp);
+    SIGMIX(cpu.af);  SIGMIX(cpu.bc);
+    SIGMIX(cpu.de);  SIGMIX(cpu.hl);
+    SIGMIX(cpu.ix);  SIGMIX(cpu.iy);
+    SIGMIX(cpu.af_alt); SIGMIX(cpu.bc_alt);
+    SIGMIX(cpu.de_alt); SIGMIX(cpu.hl_alt);
+    SIGMIX(cpu.flags);   SIGMIX(cpu.i);
     SIGMIX(Z80_BANK);
 #undef SIGMIX
     return h;
@@ -283,10 +263,10 @@ uint32_t z80_state_signature(void) {
 
 void z80_state_regs(uint32_t out[6]) {
     z80_regs_store();
-    out[0] = (uint32_t)cpu.PC.W | ((uint32_t)cpu.SP.W << 16);
-    out[1] = (uint32_t)cpu.AF.W | ((uint32_t)cpu.BC.W << 16);
-    out[2] = (uint32_t)cpu.DE.W | ((uint32_t)cpu.HL.W << 16);
-    out[3] = (uint32_t)cpu.IX.W | ((uint32_t)cpu.IY.W << 16);
+    out[0] = (uint32_t)cpu.pc | ((uint32_t)cpu.sp << 16);
+    out[1] = (uint32_t)cpu.af | ((uint32_t)cpu.bc << 16);
+    out[2] = (uint32_t)cpu.de | ((uint32_t)cpu.hl << 16);
+    out[3] = (uint32_t)cpu.ix | ((uint32_t)cpu.iy << 16);
     out[4] = (uint32_t)Z80_BANK;
     out[5] = (uint32_t)zclk;
 }
@@ -303,9 +283,7 @@ void z80_sync(void) {
 void z80_set_memory(unsigned char *buffer)
 {
     Z80_RAM = buffer;
-#ifdef GEN_Z80_CORE
     z80_pages[0] = z80_pages[1] = buffer;
-#endif
     initialized = 1;
 }
 
@@ -380,35 +358,10 @@ unsigned int z80_read_ctrl(unsigned int address) {
 void z80_irq_line(unsigned int value)
 {
     if (reset_once == 0) return;
-#ifdef GEN_Z80_CORE
     z.irq = value ? Z80_IRQ(0xFF) : Z80_IRQ_NONE;
-    return;
-#endif
-
-    if (value)
-        cpu.IRequest = INT_IRQ;
-    else
-        cpu.IRequest = INT_NONE;
-
     z80_log(__FUNCTION__,"Interrupt = %d ", value);
 
 }
-
-#if 0
-
-word z80_get_reg(int reg_i) {
-    switch(reg_i) {
-        case 0: return cpu.AF.W; break;
-        case 1: return cpu.BC.W; break;
-        case 2: return cpu.DE.W; break;
-        case 3: return cpu.HL.W; break;
-        case 4: return cpu.IX.W; break;
-        case 5: return cpu.IY.W; break;
-        case 6: return cpu.PC.W; break;
-        case 7: return cpu.SP.W; break;
-    }
-}
-#endif
 
 /********************************************
  * Z80 Bank
@@ -489,12 +442,6 @@ void zvdp_mem_w8(unsigned int address, unsigned int value)
 
 */
 
-word LoopZ80(register Z80 *R)
-{
-    return 0;
-}
-
-#ifdef GEN_Z80_CORE
 /* What is not the Z80's RAM (z80_pages), in SRAM. The time of an access is its
  * instruction's start, in the 68000's master clocks. */
 #define BUS_FAST __attribute__((section(".time_critical.z80bus")))
@@ -518,28 +465,12 @@ BUS_FAST void z80_bus_write(uint16_t a, uint8_t v) {
 uint8_t z80_bus_in(uint16_t port) { (void)port; return 0; }
 void z80_bus_out(uint16_t port, uint8_t v) { (void)port; (void)v; }
 BUS_FAST void z80_bus_iff(z80_t *c) { (void)c; }
-#else
-/* 
- * Z80 memory access functions now implemented in assembly (z80_mem_opt.S)
- * for maximum performance. These functions are called thousands of times
- * per frame and are critical bottlenecks.
- */
-extern byte RdZ80(register word Addr);
-extern void WrZ80(register word Addr, register byte Value);
-
-extern int system_clock;
-
-byte InZ80(register word Port) {return 0;}
-void OutZ80(register word Port, register byte Value) {;}
-void PatchZ80(register Z80 *R) {;}
-void DebugZ80(register Z80 *R) {;}
-#endif
 
 void gwenesis_z80inst_save_state() {
     SaveState* state;
     state = saveGwenesisStateOpenForWrite("z80inst");
     z80_regs_store();
-    saveGwenesisStateSetBuffer(state, "cpu", &cpu, sizeof(Z80));
+    saveGwenesisStateSetBuffer(state, "cpu", &cpu, sizeof(cpu));
     saveGwenesisStateSet(state, "bus_ack", bus_ack);
     saveGwenesisStateSet(state, "reset", reset);
     saveGwenesisStateSet(state, "reset_once", reset_once);
@@ -551,7 +482,7 @@ void gwenesis_z80inst_save_state() {
 
 void gwenesis_z80inst_load_state() {
     SaveState* state = saveGwenesisStateOpenForRead("z80inst");
-    saveGwenesisStateGetBuffer(state, "cpu", &cpu, sizeof(Z80));
+    saveGwenesisStateGetBuffer(state, "cpu", &cpu, sizeof(cpu));
     z80_regs_load();
     bus_ack = saveGwenesisStateGet(state, "bus_ack");
     reset = saveGwenesisStateGet(state, "reset");
