@@ -12,13 +12,13 @@
 #ifdef GEN_SCRATCH_TABLES    /* CMakeLists.txt: the bank has room with HSTX */
 #define PAL_MEM __attribute__((section(".scratch_x.pal")))
 #else
-#define PAL_MEM
+#define PAL_MEM UI_PSRAM_BSS   /* (menus only) */
 #endif
 uint32_t pal_master[256] PAL_MEM;
 static uint32_t pal_out[256] PAL_MEM;
 
 /* sRGB <-> linear, 8-bit in, 12-bit linear */
-static uint16_t to_lin[256];
+static uint16_t to_lin[256] UI_PSRAM_BSS;
 static uint8_t from_lin[4096] UI_PSRAM_BSS;
 static int lin_ready;
 

@@ -546,7 +546,8 @@ static void take_shot(void) {
         const int top = (SHOT_H - lines) / 2;
         for (int y = 0; y < lines; y++)
             for (int x = 0; x < SHOT_W; x++) {
-                const uint8_t c = px[y * GEN_W + x];
+                /* (a 256-wide picture is in the middle of the frame, and as wide as the screen on it) */
+                const uint8_t c = px[y * GEN_W + (screen_width == 256 ? (GEN_W - 256) / 2 + x * 256 / SHOT_W : x)];
                 shot[(top + y) * SHOT_W + x] = c == GEN_BLACK ? 0 : (uint8_t)(c & 63);
             }
     }

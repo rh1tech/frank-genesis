@@ -1,16 +1,15 @@
 # frank-genesis — Sega Genesis / Mega Drive emulator for RP2350 boards (Gwenesis, as murmgenesis has it)
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# ./build.sh BOARD   (BOARD: M2 M1 Z0 PC NA NB FZ FN OL AF; FRANK_SDK may point at another frank-sdk)
+# ./build.sh BOARD   (BOARD: M2 M1 Z0 OP PB NA NB FZ FN OL AF; FRANK_SDK may point at another frank-sdk)
 # NA and NB (FRANK Next) are two chips: this is the master; the sound slave is slave/ (./build.sh NEXT).
 cmake_minimum_required(VERSION 3.19)
 
-set(FRANK_BOARD "M2" CACHE STRING "Board: M2 M1 Z0 PC NA NB FZ FN OL AF")
-# Z0: the native port is the USB host, the console on the UART (GPIO 0/1: no PS/2
-# mouse here anyway); its second port's PIO-USB takes 18 KB of SRAM the arena needs
+set(FRANK_BOARD "M2" CACHE STRING "Board: M2 M1 Z0 OP PB NA NB FZ FN OL AF")
+# Z0: both its USB ports are hosts, the console on the UART (GPIO 0/1: no PS/2 mouse here anyway)
 if(FRANK_BOARD STREQUAL "Z0")
     if(NOT DEFINED FRANK_USB_HOST)
-        set(FRANK_USB_HOST native CACHE STRING "USB host: native, pio, both or none")
+        set(FRANK_USB_HOST both CACHE STRING "USB host: native, pio, both or none")
     endif()
     if(NOT DEFINED FRANK_CONSOLE)
         set(FRANK_CONSOLE uart CACHE STRING "Console: usb, uart or none")
@@ -39,6 +38,8 @@ endif()
 # tables and the menus' palettes go there, so that the SRAM holds the USB host as well
 if(GEN_VIDEO_BACKEND STREQUAL "hstx")
     add_compile_definitions(GEN_SCRATCH_TABLES=1)
+elseif(GEN_VIDEO_BACKEND STREQUAL "pio" AND NOT FRANK_VIDEO_OUT MATCHES "vga|composite|cvbs")
+    add_compile_definitions(GEN_NO_CRT=1)   # (its 640x480 is the menus' only)
 endif()
 if(FRANK_VIDEO_OUT STREQUAL "composite" OR FRANK_BOARD_ROLE STREQUAL "master")
     # composite is 504 MHz only (frank-sdk docs/gotchas/composite-504-only.md); so is the link

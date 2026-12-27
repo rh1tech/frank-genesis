@@ -15,20 +15,22 @@ pads and keyboards, the games on an SD card. The board code is
 frank-genesis v2 is a rewrite of the firmware around the same emulation core;
 v1 (murmgenesis) is kept on the `v1-archive` branch, with its releases.
 
-Images are `<target>_frank-genesis_A_BB.uf2`. "Tested": run on the board, the others built
+Images are `<target>_frank-genesis_A_BB.uf2` for HDMI, `<target>_frank-genesis_vga_A_BB.uf2` and
+`<target>_frank-genesis_composite_A_BB.uf2` for the other outputs. "Tested": run on the board, the others built
 from this repository only.
 
-| Board | Target | HDMI | Status |
+| Board | Target | Outputs | Status |
 |---|---|---|---|
-| FRANK M2 (Murmulator 2.0 pinout), FRANK PGA | `M2` | HSTX | tested |
-| Murmulator 1.x with a Pico 2 | `M1` | PIO | builds, not run yet |
-| Waveshare RP2350-PiZero | `Z0` | PIO | builds, not run yet |
-| Olimex PICO-PC with a Pico 2 | `PC` | HSTX | builds, not run yet |
-| Olimex RP2350pc | `OL` | HSTX | builds, not run yet |
-| FRANK Next rev A / rev B | `NA, NB` | HSTX | builds, not run yet; with the SL / SB sound slave |
-| FRANK Z0 | `FZ` | HSTX | does not fit SRAM yet |
-| FRANK Nano | `FN` | HSTX | does not fit SRAM yet |
-| Adafruit Fruit Jam | `AF` | HSTX | does not fit SRAM yet |
+| FRANK M2 (Murmulator 2.0 pinout), FRANK PGA rev A | `M2` | HDMI, VGA, composite | HDMI tested; VGA runs on the board, picture not seen yet; composite builds |
+| FRANK PGA rev B | `PB` | HDMI, VGA | builds, not run yet |
+| Murmulator 1.x with a Pico 2 | `M1` | HDMI (PIO), VGA | builds, not run yet |
+| Waveshare RP2350-PiZero | `Z0` | HDMI (PIO) | tested |
+| Olimex PICO-PC with a Pico 2 | `OP` (was `PC`) | HDMI, VGA | builds, not run yet |
+| Olimex RP2350pc | `OL` | HDMI | builds, not run yet |
+| FRANK Next rev A / rev B | `NA`, `NB` | HDMI | builds, not run yet; with the SL / SB sound slave |
+| FRANK Z0 | `FZ` | | does not fit SRAM yet: no image |
+| FRANK Nano | `FN` | | does not fit SRAM yet: no image |
+| Adafruit Fruit Jam | `AF` | | does not fit SRAM yet: no image |
 
 | | |
 |---|---|
@@ -39,10 +41,17 @@ from this repository only.
 | Input | NES and SNES pads, USB pads (up to 4) and keyboards, PS/2 keyboards; turbo A, B and C |
 | Data | `.md` `.bin` `.gen` `.smd` up to 4 MB in `/genesis/` on a FAT32/exFAT card |
 
+<p align="center">
+  <img src="screenshots/welcome.png" width="45%" alt="The welcome screen" />
+  <img src="screenshots/settings.png" width="45%" alt="The settings" />
+</p>
+
 ## Installing
 
 1. Copy `sdcard/` to the root of the card (`release/sdcard_A_BB.zip` of a
-   release has it, the box art included) and your games into `/genesis`.
+   release has it) and your games into `/genesis`. Box art is not included:
+   `tools/mkmeta.py` makes `metadata.bin` from a ScreenScraper download of
+   your own.
 2. Flash your board's `<board>_frank-genesis_A_BB.uf2`: hold BOOTSEL, plug
    in, copy the UF2 to the drive.
 
@@ -73,7 +82,7 @@ toolchain 14, CMake, Ninja and Python 3.
 
 ```
 git clone --recursive https://github.com/rh1tech/frank-genesis
-./build.sh M2          # build-m2/m2_frank-genesis.uf2; M2 M1 Z0 PC NA NB FZ FN OL AF
+./build.sh M2          # build-m2/m2_frank-genesis.uf2; M2 M1 Z0 OP PB NA NB FZ FN OL AF
 ./build.sh M2 -uart    # the console on the UART (the native USB free for a USB host)
 ./build.sh NEXT        # FRANK Next: the master (NA) and the sound slave (SL); NEXTB: NB and SB
 ./flash.sh M2          # ~BOOT~ over the USB console, picotool; or copy the UF2 in BOOTSEL
@@ -149,7 +158,7 @@ RP2350 port
   **GPL-3.0-or-later** (`LICENSE`).
 - The other CPU cores keep their own notices, all free for non-commercial use
   only: Musashi, the 68000 (`src/gen/cpus/M68K/`, Karl Stenerud,
-  `readme.txt`), the Z80 (`src/gen/cpus/Z80/`, Marat Fayzullin), and the
+  `readme.txt`; he has since released Musashi under the MIT licence), the Z80 (`src/gen/cpus/Z80/`, Marat Fayzullin), and the
   optional cores from Genesis-Plus-GX (`src/gen/cpus/*_GPX/`; its Z80 is
   Juergen Buchmueller's). The firmware is distributed free of charge, for
   non-commercial use.

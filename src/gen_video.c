@@ -32,11 +32,17 @@
 extern uint8_t gen_arena[], gen_frame0[], gen_frame1[], gen_game_mem[], gen_game_mem_end[];
 
 #define ROW_RING 4
+#ifdef GEN_NO_CRT            /* CMakeLists.txt: PIO HDMI, which has no CRT look: its 7 KB for the USB host */
+#define GEN_CRT 0
+#else
+#define GEN_CRT 1
+#endif
 
 static uint8_t *const frames[2] = {gen_frame0, gen_frame1};
 static volatile int shown = -1, pending = -1;   /* frame indices; -1 none */
 static volatile int shown_voff, pending_voff;   /* the picture's first row on the screen */
 static volatile int shown_lines, pending_lines; /* and how many: the rows under it are never drawn */
+static volatile int shown_width, pending_width; /* 320, or 256 (H32), which is in the middle of the frame */
 static int back;                                /* the frame being drawn */
 static int last_width;
 static volatile bool ui_want, ui_on;            /* the menus' 640x480: asked for, shown */
@@ -46,6 +52,7 @@ static int crt_mode, crt_strength = 5;
 
 static uint8_t pal_work[256][3];                /* the VDP's palette as it is now */
 static uint8_t pal_frame[256][3];               /* as it was when the frame's picture ended */
+#if GEN_CRT
 static uint8_t hi_lines[ROW_RING][UI_W] __attribute__((aligned(4)));
 
 #define CRT_SET 64   /* palette entries a set; the last one black */
@@ -59,9 +66,26 @@ static crt_lut_t crt_luts[2] __attribute__((section(".scratch_y.crt_luts")));
 static crt_lut_t crt_luts[2];
 #endif
 static const crt_lut_t *volatile crt_shown, *volatile crt_pending;
+#endif
 
 /* ---- the output's callbacks (core 1, in the line interrupt) ---- */
 
+/* A 256-wide picture (H32) over the line's 320, as a television shows it
+ * (4:3): every fourth pixel twice */
+static uint8_t wide_lines[ROW_RING][GEN_W] __attribute__((aligned(4)));
+static const uint8_t *__not_in_flash_func(wide_row)(const uint8_t *s, uint32_t slot) {
+    uint8_t *line = wide_lines[slot], *d = line;
+    s += (GEN_W - 256) / 2;
+    for (int n = 256 / 4; n; n--, d += 5, s += 4) {
+        d[0] = s[0];
+        d[1] = s[1];
+        d[2] = s[2];
+        d[3] = d[4] = s[3];
+    }
+    return line;
+}
+
+#if GEN_CRT
 /* the game in 640x480: each pixel 2x2 through the CRT tables */
 static const uint8_t *__not_in_flash_func(hi_row)(uint32_t y) {
     const int f = shown;
@@ -69,6 +93,7 @@ static const uint8_t *__not_in_flash_func(hi_row)(uint32_t y) {
     const int sy = (int)(y >> 1) - shown_voff;
     if (f < 0 || !L || sy < 0 || sy >= shown_lines) return NULL;
     const uint8_t *s = frames[f] + sy * GEN_W;
+    if (shown_width == 256) s = wide_row(s, y & (ROW_RING - 1));
     uint16_t *d = (uint16_t *)hi_lines[y & (ROW_RING - 1)];
     if (y & 1) {
         const uint16_t *t = L->odd;
@@ -143,14 +168,18 @@ static void crt_build(crt_lut_t *L, uint8_t (*pal)[3], const uint8_t (*rgb)[3], 
     }
     for (int i = 0; i < 256; i++) L->odd[i] = (uint16_t)((3 * CRT_SET + (i < count ? slot[i] : CRT_SET - 1)) * 0x0101u);
 }
+#endif
 
 static const uint8_t *__not_in_flash_func(row_cb)(uint32_t y) {
     if (ui_on) return y < UI_H && !(hold_lower && y >= UI_H / 2) ? gen_arena + y * UI_W : NULL;
+#if GEN_CRT
     if (hi_on) return hi_row(y);
+#endif
     const int f = shown;
     const int sy = (int)y - shown_voff;
     if (f < 0 || sy < 0 || sy >= shown_lines) return NULL;
-    return frames[f] + sy * GEN_W;
+    const uint8_t *s = frames[f] + sy * GEN_W;
+    return shown_width == 256 ? wide_row(s, y & (ROW_RING - 1)) : s;
 }
 
 static void __not_in_flash_func(vsync_cb)(void) {
@@ -160,8 +189,11 @@ static void __not_in_flash_func(vsync_cb)(void) {
     if (p >= 0) {
         shown_voff = pending_voff;
         shown_lines = pending_lines;
+        shown_width = pending_width;
+#if GEN_CRT
         if (crt_pending) crt_shown = crt_pending;
         crt_pending = NULL;
+#endif
         shown = p;
         pending = -1;
     }
@@ -175,7 +207,7 @@ static void core1_main(void) {
 }
 
 void gen_video_init(void) {
-    static uint8_t black[256][3];
+    static const uint8_t black[256][3];
     frank_video_init();
     frank_video_set_palette(&black[0][0], 3);
     frank_video_set_row_callback(row_cb);
@@ -226,17 +258,21 @@ void gen_video_post(int width, int lines) {
             pal[128 + i][c] = (uint8_t)(pal[i][c] / 2 + 127);
         }
     pal[GEN_BLACK][0] = pal[GEN_BLACK][1] = pal[GEN_BLACK][2] = 0;
+#if GEN_CRT
     if (hi_want) {   /* the CRT look: its tables (the ones not on the screen) and its palette */
         static uint8_t crt_pal[256][3];
         crt_lut_t *L = &crt_luts[crt_shown == &crt_luts[0]];
         crt_build(L, crt_pal, (const uint8_t (*)[3])pal, GEN_BLACK);
         frank_video_set_palette(&crt_pal[0][0], 3);
         crt_pending = L;
-    } else {
+    } else
+#endif
+    {
         frank_video_set_palette(&pal[0][0], 3);   /* (waits for the last one to be taken) */
     }
     pending_voff = (GEN_H - lines) / 2;
     pending_lines = lines;
+    pending_width = width;
     __dmb();
     pending = back;
     back ^= 1;
@@ -278,7 +314,9 @@ bool gen_video_set_ui(bool on) {
     frank_video_set_palette(&black[0][0], 3);
     gen_video_wait_vblank();
     shown = pending = -1;   /* the game's frames are in the arena: gone either way */
+#if GEN_CRT
     crt_shown = crt_pending = NULL;
+#endif
     last_width = 0;
     /* the CRT look is 640x480 in the game: not on PIO, whose 640x480 memory
      * is the YM2612's tables (frank_video_hires_memory) */
