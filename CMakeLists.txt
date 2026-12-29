@@ -26,9 +26,10 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
 pico_sdk_init()
 
-# every board starts at 378 / 66 / 66 MHz, the safe clocks; the settings move it on (504
-# by default) and a start that fails drops back here (src/app/speed.c). A two-chip board runs at
-# 504 from the start: the slave's link is timed against the master's clock.
+# every board starts at 504 / 66 / 66 MHz, the safe clocks (not 378: many TVs take no HDMI
+# from it); the settings move the memory clocks on and a start that fails drops back here
+# (src/app/speed.c). A two-chip board runs at 504 only: the slave's link is timed against the
+# master's clock.
 if(FRANK_HDMI_BACKEND)
     set(GEN_VIDEO_BACKEND ${FRANK_HDMI_BACKEND})
 else()
@@ -45,7 +46,7 @@ if(FRANK_VIDEO_OUT STREQUAL "composite" OR FRANK_BOARD_ROLE STREQUAL "master")
     # composite is 504 MHz only (frank-sdk docs/gotchas/composite-504-only.md); so is the link
     add_compile_definitions(FRANK_CPU_MHZ=504 FRANK_VREG=VREG_VOLTAGE_1_65 GEN_CPU_SAFE=CPU_504 GEN_CPU_FIXED=1)
 else()
-    add_compile_definitions(FRANK_CPU_MHZ=378 FRANK_VREG=VREG_VOLTAGE_1_50 GEN_CPU_SAFE=CPU_378)
+    add_compile_definitions(FRANK_CPU_MHZ=504 FRANK_VREG=VREG_VOLTAGE_1_65 GEN_CPU_SAFE=CPU_504)
 endif()
 add_compile_definitions(FRANK_PSRAM_MHZ=66 FRANK_FLASH_MHZ=66)
 # core 1 runs the line interrupt and draws the VDP's lines: 3 KB of stack (~C core1 shows its use: 816 bytes)

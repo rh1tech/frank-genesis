@@ -34,7 +34,7 @@ from this repository only.
 
 | | |
 |---|---|
-| CPU | RP2350 at 504 MHz (1.65 V; 378 at a cold start), both cores |
+| CPU | RP2350 at 504 MHz (1.65 V), both cores |
 | Memory | 520 KB SRAM (the menus' frame and the game's frames, the 68000's RAM and VRAM in one 300 KB arena), 8 MB PSRAM (the ROM, run through a page cache), 16 MB flash at 126 MHz |
 | Video | the VDP's 320×224/240 (or 256 wide) shown 2×2 at 640×480@60, the palette changed mid-frame where it happens; the menus in 640×480; the CRT look (scanlines, an aperture grille) |
 | Sound | the YM2612's six FM channels and the SN76489 at 53.3 kHz, resampled to 44.1 kHz for HDMI or the board's DAC (I2S, a codec, PWM) |

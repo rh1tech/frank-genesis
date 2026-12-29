@@ -27,8 +27,8 @@
 
 #define TEST_BYTES (256u * 1024u)
 
-/* the image's own clocks, the safe ones: FRANK_CPU_MHZ (378) / 66 / 66. The settings' default is 504 / 66 / 66, tried at the
- * start: a board that cannot run it drops to these. */
+/* the image's own clocks, the safe ones: FRANK_CPU_MHZ (504) / 66 / 66. The settings' faster memory clocks are tried at
+ * the start: a board that cannot run them drops to these. */
 static bool defaults(void) { return g_set.cpu == GEN_CPU_SAFE && g_set.psram == 0 && g_set.flash == 0; }
 
 static void to_defaults(const char *why) {

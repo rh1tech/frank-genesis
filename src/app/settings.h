@@ -25,8 +25,8 @@ enum { TURBO_OFF, TURBO_10, TURBO_15, TURBO_30, TURBO_COUNT };
  * board's own top speed being the last offered) */
 enum { CPU_378, CPU_504, CPU_COUNT };
 #ifndef GEN_CPU_SAFE
-#define GEN_CPU_SAFE CPU_378   /* the image's own clock, the one a failed start falls back to
-                                  (CMakeLists.txt: 378 with PIO HDMI) */
+#define GEN_CPU_SAFE CPU_504   /* the image's own clock, the one a failed start falls back to
+                                  (CMakeLists.txt: 504; 378 takes no HDMI on many TVs) */
 #endif
 #ifndef GEN_CPU_FIXED
 #define GEN_CPU_FIXED 0   /* 1: the CPU clock cannot change (composite) */
